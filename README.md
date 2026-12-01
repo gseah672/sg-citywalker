@@ -7,7 +7,7 @@ Plan a day of walking in Singapore on your own computer.
 - Pick places on the map. The page suggests a start, an order and rest points.
 - The router finds walking paths. Rain mode prefers covered paths (roofs over footpaths).
 - The page shows the distance and the climb for each leg and for the day.
-- Export the walk as a GPX file for a phone app such as OsmAnd. A Google Maps link for each leg is a backup.
+- Export the walk as a GPX file for a phone app such as OsmAnd. A Google Maps link for each leg is a backup. How to use it on the phone: [SETUP.md, "Use with OsmAnd"](SETUP.md#use-with-osmand).
 - Planning only. Check the route, the weather and the opening times before you walk.
 
 Everything runs on your computer. No account and no key are needed.

@@ -121,8 +121,44 @@ Open http://localhost:5173. The status line says "Router ready."
 
 ## Step 7. Send a walk to the phone
 
-- Any computer: "Download GPX" saves the file. Send it to the phone and open it in OsmAnd (or another app that reads GPX).
+- Any computer: "Download GPX" saves the file. Send it to the phone (for example in a chat with yourself) and open it in OsmAnd.
 - A Mac with iCloud Drive: "Save to iPhone folder" puts the file in iCloud Drive → Hiking routes. On the iPhone: Files → iCloud Drive → Hiking routes.
+
+Then follow "Use with OsmAnd" below.
+
+## Use with OsmAnd
+
+On the walk, the phone needs only OsmAnd and the GPX file. The planner page is not needed.
+
+### Why OsmAnd
+
+- OsmAnd follows the exact line in the GPX file. That line has the covered paths that rain mode found.
+- Google Maps makes its own route between the stops. It does not keep the covered paths. The Google Maps link of each leg is only a backup.
+- OsmAnd works without a data connection after the map download.
+
+### First time on the phone (once)
+
+1. Install OsmAnd (free) from the App Store or Google Play.
+2. Open it. Allow location access "While Using the App".
+3. Download the map of Singapore: Menu → Maps & Resources → Download maps → Asia → Singapore (the menu names can differ a little between OsmAnd versions). Expected: the map shows street detail without a data connection.
+
+### Each walk
+
+1. Open the GPX file on the phone and choose OsmAnd. On the iPhone: Files → iCloud Drive → Hiking routes → tap the file → OsmAnd. From a chat: tap the file → Share → OsmAnd. Expected: OsmAnd shows one line and a point for each stop.
+2. In OsmAnd: open the track → Navigation → Follow track.
+3. If OsmAnd offers "Attach to the roads", do not tap Apply. With it, OsmAnd makes its own line and can lose the covered paths.
+4. Expected: OsmAnd follows the line with voice turns.
+
+Keep this setting: Menu → Configure profile → Navigation settings → "Detailed track guidance" on "Ask every time", not "Always".
+
+### What the points tell you
+
+- Each stop, rest point and bail-out point is a point on the line. Tap a point to see its note.
+- A stop note gives the planned arrive and leave times. When set on the page, it also gives the arrive time at a slow pace, the leave-by time for a meal, and whether the stop can be skipped.
+- A bail-out note gives the nearest MRT station or bus stop and a Google Maps link. Tap the link to open Google Maps with a train or bus trip to the end of the walk.
+- Rest point names come from the map data. A name with a 5-digit number, for example "Saint Theresa's Home (53011)", is a bus stop with its LTA code.
+
+Tested on an iPhone with the free OsmAnd. Android: the same OsmAnd steps should work, but they are not tested.
 
 ## Keep the data current
 

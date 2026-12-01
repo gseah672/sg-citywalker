@@ -98,6 +98,8 @@ Open http://localhost:5173. The status line says "Router ready" when the router 
 
 ## 4. Send the walk to the iPhone (D9)
 
+For a new user, the short how-to is in [SETUP.md, "Use with OsmAnd"](../SETUP.md#use-with-osmand).
+
 Below the plan:
 
 - **Save to iPhone folder**: the dev server writes the GPX file into `iCloud Drive/Hiking routes` (on this Mac: `~/Library/Mobile Documents/com~apple~CloudDocs/Hiking routes`). The folder is made on the first save. A file with the same name is never overwritten: the new file gets " (2)", " (3)" and so on.
