@@ -8,7 +8,7 @@ import {
 import { findParkDetour, longWaitStop, longWaitStops, refitVias } from "./park.ts";
 import { ROUTER_BASE, minutesMatrix, route } from "./router.ts";
 import { formatHHMM, type Meal, parseHHMM, type Slot } from "./schedule.ts";
-import { PlaceSearch } from "./search.ts";
+import { PlaceSearch, kindLabel } from "./search.ts";
 import { buildGpx, checkLines, gpxFileName, viaVerb } from "./gpx.ts";
 import type { BailPoint } from "./contingency.ts";
 import { dropIndex, moveItem, shiftFor } from "./reorder.ts";
@@ -598,7 +598,7 @@ function renderResults(q: string) {
       h("button", {
         class: "result",
         onclick: () => { addPlace(s); ($("search") as HTMLInputElement).value = ""; box.hidden = true; },
-      }, h("span", {}, s.name), h("span", { class: "muted" }, ` ${s.kind.replace(/_/g, " ")}`)),
+      }, h("span", {}, s.name), h("span", { class: "muted" }, ` ${kindLabel(s.kind)}${s.near ? ` · near ${s.near}` : ""}`)),
     ));
   }
 }

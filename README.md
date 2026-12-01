@@ -6,7 +6,7 @@ SG Citywalker is a free, open-source walking route planner for Singapore. Plan a
 
 ![SG Citywalker: a planned walk in Singapore on the map, with the stops, the times and the rest points in the side panel](docs/screenshot.jpg)
 
-- Pick places on the map. The page suggests a start (the nearest MRT exit), an order and rest points (toilets, water points, shelters, food).
+- Pick places on the map, or search for them: parks, hawker centres, malls, MRT exits, HDB blocks, supermarkets, toilets. The page suggests a start (the nearest MRT exit), an order and rest points (toilets, water points, shelters, food).
 - The router finds walking paths. Rain mode prefers covered paths: sheltered linkways and other roofs over footpaths.
 - Meal stops fit breakfast, lunch and dinner times. Hawker centres come from the official NEA list.
 - The page shows the distance and the climb for each leg and for the day.
