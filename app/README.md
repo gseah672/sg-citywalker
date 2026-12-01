@@ -5,10 +5,11 @@ Plan a day of walking in Singapore. Pick places, get a start, an order and rest 
 ## Parts
 
 - `app/`: the page (TypeScript + Vite + MapLibre, no framework).
-- `engine/`: the router (GraphHopper 11.1 + the covered add-on). It runs on this Mac at `localhost:8989`.
+- `engine/`: the router (GraphHopper 11.1 + the covered add-on). It runs on your computer at `localhost:8989`.
 - `app/public/data/landmarks.json`: MRT stations and exits, bus stops, toilets, water points, shelters, supermarkets, HDB void decks and pavilions, food places and search places (parks, gardens and nature reserves with a closed outline also keep that outline, D22). Git-ignored. Rebuild it from the OSM file and the official files (step 1).
 - `engine/official/`: 4 official files from data.gov.sg (git-ignored). Step 1 says how to get them.
 - `app/public/data/elevation.json`: a Singapore height grid for the climb (feature 3). Git-ignored. Built from 2 SRTM tiles in `engine/elevation/` (step 1c).
+- `app/public/data/sources.json`: the date the data.gov.sg files were downloaded. The map credit shows it. Git-ignored. `tools/update_data.sh` writes it.
 
 ```
 page (localhost:5173) --/gh--> Vite proxy --> GraphHopper (localhost:8989, profile "hike")
@@ -74,7 +75,7 @@ Without the file the page works and shows no climb. Limit: SRTM measures the top
 
 ## 2. Start the router
 
-Easiest: `bash tools/start_router.sh` from the repo root. By hand, run from `engine/` with a JDK 21 or later (the first start builds the network in `graph-cache-lta`, about 80 s):
+Easiest: `bash tools/start_all.sh` from the repo root (or double-click `SG Citywalker.command` on macOS). It does steps 2 and 3, then opens the page. For the router only: `bash tools/start_router.sh`. By hand, run from `engine/` with a JDK 21 or later (the first start builds the network in `graph-cache-lta`, about 80 s):
 
 ```bash
 java -Xmx6g -Dsg.covered.lta=lta/covered_linkway_wgs84.geojson -cp addon/classes:graphhopper-web-11.1.jar com.graphhopper.application.GraphHopperApplication server config_lta.yml
@@ -94,7 +95,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. The status line says "Router ready" when the router answers. If another program holds port 5173, run `npm run dev -- --port 5175` and open http://localhost:5175 (each address keeps its own saved plan).
+Open http://localhost:5173. The status line says "Router ready" when the router answers. If another program holds port 5173, run `npm run dev -- --port 5175` and open http://localhost:5175 (each address keeps its own saved plan). `tools/start_all.sh` picks a free port by itself.
 
 ## 4. Send the walk to the iPhone (D9)
 
@@ -136,13 +137,14 @@ npm test
 npx tsc --noEmit
 ```
 
-The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the Google Maps links, the GPX file and the save checks (file names, who may save, no overwrite). They do not start the router, the map or the dev server.
+The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the park detour, drag-to-reorder, the backup plans (slow pace, leave-by, bail-out), the router request rules (trails, rain), the meal-place rules, the check of the saved state, the Google Maps links, the GPX file and the save checks (file names, who may save, no overwrite). They do not start the router, the map or the dev server.
 
 ## Source files
 
 Comments use tags such as D9 or D22: the numbers of design decisions made during development.
 
-- `main.ts`: the panel, saved state (localStorage), auto re-plan.
+- `main.ts`: the panel, saving and loading the state (localStorage), auto re-plan.
+- `state.ts`: the saved state and the check that runs when the page loads. A damaged part of the save falls back to its default.
 - `map.ts`: base map, landmark layers, route and markers.
 - `router.ts`: calls to GraphHopper (`/gh/route`), 6 at a time.
 - `order.ts`: finds the order (meal windows, lateness, walking).

@@ -20,7 +20,7 @@ Tested on macOS (Apple Silicon). Linux should work. On Windows, use WSL 2 with U
 
 ## Step 1. Install the tools
 
-You need: a JDK 21 or later (with `javac`), Node 22.6 or later (with `npm`), Python 3, curl, unzip and perl.
+You need: a JDK 21 or later (with `javac`), Node 22.12 or later (with `npm`), Python 3, curl, unzip and perl.
 
 macOS, with Homebrew (https://brew.sh). curl, unzip and perl come with macOS:
 
@@ -42,7 +42,7 @@ Check:
 node -v
 ```
 
-Expected: `v22.6.0` or higher. The scripts find the JDK by themselves (they also look in the Homebrew folders). If they cannot find it, set `JAVA_HOME` to the JDK folder.
+Expected: `v22.12.0` or higher (the page tool Vite 8 needs it). The scripts find the JDK by themselves (they also look in the Homebrew folders). If they cannot find it, set `JAVA_HOME` to the JDK folder.
 
 ## Step 2. Get the code
 
@@ -88,7 +88,9 @@ What it does, in 9 steps:
 8. Builds the route network (about 2 minutes, 6 GB memory).
 9. Runs the tests. Only when they pass does it put the new data in place.
 
-Expected at the end: `== Done`, then the data versions, then `Next: bash tools/start_router.sh, then in app/: npm run dev`.
+Expected at the end: `== Done`, then the data versions, then `Next: double-click SG Citywalker.command (macOS), or run: bash tools/start_all.sh`.
+
+From here, you can start the app with one click (see "Start with one click" below), or by hand with steps 5 and 6.
 
 If it stops, it prints `STOPPED` and the reason. The old data (if any) is unchanged. Fix the cause and run it again.
 
@@ -213,7 +215,7 @@ Add this line. Change `$HOME/sg-citywalker` to the folder of the repo. On an Int
 | You see | Do this |
 |---|---|
 | `No JDK 21 or later found` | Install a JDK 21 (step 1), or set `JAVA_HOME`. |
-| `Node ... is too old` | Install Node 22.6 or later. |
+| `Node ... is too old` | Install Node 22.12 or later. |
 | `The router is running. Stop it first` | Press Ctrl+C in the router window. |
 | `checksum does not match` | Run again later. If it stays, the source changed: open an issue. Do not edit the checksum. |
 | `data.gov.sg gave no file link` | The free limit was hit. Wait a few minutes and run again. |

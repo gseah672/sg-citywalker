@@ -13,7 +13,7 @@ Plan a day of walking in Singapore on your own computer.
 Everything runs on your computer. No account and no key are needed.
 
 ```
-page (localhost:5173) --> router (localhost:8989, GraphHopper + covered add-on)
+page (localhost:5173 or the next free port) --> router (localhost:8989, GraphHopper + covered add-on)
 page --> landmark file and height grid (built from open data)
 page --> base map tiles (tiles.openfreemap.org)
 ```
@@ -24,13 +24,12 @@ Read [SETUP.md](SETUP.md). It gives every step, for a person or for an AI coding
 
 In short:
 
-1. Install a JDK 21 or later, Node 22.6 or later, Python 3, curl and unzip.
+1. Install a JDK 21 or later, Node 22.12 or later, Python 3, curl, unzip and perl.
 2. Download the LTA covered linkway file by hand (optional, SETUP.md step 3).
 3. Run `bash tools/update_data.sh`. It downloads and checks the open data and builds everything.
-4. Run `bash tools/start_router.sh`. In a second window, in `app/`, run `npm run dev`.
-5. Open http://localhost:5173.
+4. Start it. On macOS, double-click `SG Citywalker.command`. Else run `bash tools/start_all.sh`. It starts the router and the page, then opens the page in the browser (normally http://localhost:5173). See SETUP.md, "Start with one click".
 
-After the setup, one click starts it: on macOS, double-click `SG Citywalker.command` (or run `bash tools/start_all.sh`). It starts the router and the page and opens the browser. See SETUP.md, "Start with one click".
+To start the router and the page by hand, see SETUP.md, steps 5 and 6.
 
 ## Data and its age
 
@@ -63,6 +62,6 @@ LTA's terms do not allow copies of its files in other places, and LTA gives no d
 - `engine/addon/`: the covered add-on for GraphHopper and the landmark builder. Details: [engine/addon/README.md](engine/addon/README.md).
 - `engine/config_lta.yml`: the router settings.
 - `tools/update_data.sh`: download, check and build all data.
-- `tools/start_router.sh`: start the router.
+- `tools/start_router.sh`: start the router only.
 - `tools/start_all.sh` and `SG Citywalker.command`: start the router and the page, then open the browser.
 - `tools/data_sources.json`: the exact download links and checksums.

@@ -9,7 +9,7 @@
 #   bash tools/update_data.sh --lta PATH/TO.zip    also take a new LTA covered linkway file
 #   bash tools/update_data.sh --no-download        rebuild from the files already in engine/
 #
-# Needs: a JDK 21 or later, Node 22.6 or later with npm, Python 3, curl, unzip, perl.
+# Needs: a JDK 21 or later, Node 22.12 or later with npm, Python 3, curl, unzip, perl.
 # About 3 GB free disk and 8 GB memory. Takes about 5 to 15 minutes. Stop the router first.
 set -Eeuo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -56,8 +56,8 @@ say "1/9 Check the tools"
 find_java || die "No JDK 21 or later found. See SETUP.md, step 1."
 echo "Java: $JAVA"
 command -v node >/dev/null && command -v npm >/dev/null || die "Node and npm not found. See SETUP.md, step 1."
-node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=6)?0:1)' \
-  || die "Node $(node -v) is too old. Install Node 22.6 or later."
+node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>22||(a===22&&b>=12)?0:1)' \
+  || die "Node $(node -v) is too old. Install Node 22.12 or later."
 for t in python3 curl unzip perl; do command -v "$t" >/dev/null || die "$t not found. See SETUP.md, step 1."; done
 router_running && die "The router is running. Stop it first (Ctrl+C in its window)."
 free_kb=$(df -Pk "$ENG" | awk 'NR==2{print $4}')
@@ -251,4 +251,4 @@ age=$(node -e 'console.log(Math.floor((Date.now()-Date.parse(process.argv[1]))/8
 if [ "$age" -gt 100 ]; then
   echo "Reminder: the LTA file was last updated $age days ago ($last). LTA updates it about every 3 months. See SETUP.md, step 3."
 fi
-echo "Next: bash tools/start_router.sh, then in app/: npm run dev"
+echo "Next: double-click SG Citywalker.command (macOS), or run: bash tools/start_all.sh"

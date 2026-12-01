@@ -23,7 +23,8 @@ An OSM tag `covered=no` always wins. Without the LTA file, only the OSM rule is 
 - `malaysia-singapore-brunei-latest.osm.pbf` (Geofabrik). OSM data is under ODbL: credit "© OpenStreetMap contributors".
 - LTA `CoveredLinkWay_Sep2026.zip` (LTA DataMall static data), unzipped into `lta/raw/`.
 
-## Build and run (from `engine/`, Java 21)
+## Build and run (from `engine/`, Java 21 or later)
+`tools/update_data.sh` and `tools/start_router.sh` do these steps for you. By hand:
 ```
 python3 -I addon/tools/lta_to_geojson.py lta/raw/CoveredLinkWay_Sep2026 lta/covered_linkway_wgs84.geojson
 cd addon && javac -nowarn -d classes -cp ../graphhopper-web-11.1.jar $(find src -name '*.java') && cd ..
