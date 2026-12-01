@@ -119,6 +119,19 @@ npm run dev
 
 Open http://localhost:5173. The status line says "Router ready."
 
+## Start with one click (every time after the setup)
+
+Steps 5 and 6 can be one step.
+
+- macOS: double-click `SG Citywalker.command` in the repo folder. A Terminal window opens. It starts the router, then the page, then opens http://localhost:5173 in the browser. This takes about 15 s.
+- Linux or WSL: `bash tools/start_all.sh`.
+- Stop: press Ctrl+C in that window, or close the window. The router and the page both stop.
+- A router or page that already runs is used, not started again, and it is not stopped at the end.
+- Quicker access on macOS: drag `SG Citywalker.command` to the right side of the Dock (next to the Trash), or make an alias on the Desktop (right-click → Make Alias).
+- The first time, macOS can ask if Terminal may use the folder (for example Desktop). Click Allow.
+- If macOS blocks the file (possible when the repo came as a zip from a browser, not with `git clone`): System Settings → Privacy & Security → Open Anyway.
+- Another page port: `PORT=5175 bash tools/start_all.sh`. The router log is in `engine/router.log`.
+
 ## Step 7. Send a walk to the phone
 
 - Any computer: "Download GPX" saves the file. Send it to the phone (for example in a chat with yourself) and open it in OsmAnd.

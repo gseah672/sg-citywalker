@@ -30,6 +30,8 @@ In short:
 4. Run `bash tools/start_router.sh`. In a second window, in `app/`, run `npm run dev`.
 5. Open http://localhost:5173.
 
+After the setup, one click starts it: on macOS, double-click `SG Citywalker.command` (or run `bash tools/start_all.sh`). It starts the router and the page and opens the browser. See SETUP.md, "Start with one click".
+
 ## Data and its age
 
 The data is not in this repo. `tools/update_data.sh` downloads it and records the versions in `engine/data_versions.txt`.
@@ -62,4 +64,5 @@ LTA's terms do not allow copies of its files in other places, and LTA gives no d
 - `engine/config_lta.yml`: the router settings.
 - `tools/update_data.sh`: download, check and build all data.
 - `tools/start_router.sh`: start the router.
+- `tools/start_all.sh` and `SG Citywalker.command`: start the router and the page, then open the browser.
 - `tools/data_sources.json`: the exact download links and checksums.
