@@ -13,7 +13,7 @@ import { buildGpx, checkLines, gpxFileName, viaVerb } from "./gpx.ts";
 import type { BailPoint } from "./contingency.ts";
 import { dropIndex, moveItem, shiftFor } from "./reorder.ts";
 import { type ElevationFile, type Grid, addClimb, parseGrid } from "./elevation.ts";
-import { type State, cleanState } from "./state.ts";
+import { type State, cleanState, withNoMeal } from "./state.ts";
 
 // "Save to iPhone folder" (iCloud Drive), off unless app/.env.local has VITE_SAVE_TO_ICLOUD=1.
 const SAVE_TO_ICLOUD = import.meta.env.VITE_SAVE_TO_ICLOUD === "1";
@@ -24,7 +24,7 @@ const STORE_KEY = "sghp.plan.v1";
 function loadState(): State {
   const base: State = {
     places: [], manualOrder: false, start: { mode: "suggest" }, end: { mode: "suggest" },
-    settings: structuredClone(DEFAULT_SETTINGS), noRestStretches: [], vias: [],
+    settings: structuredClone(DEFAULT_SETTINGS), noRestStretches: [], vias: [], noMeals: [],
     layers: Object.fromEntries(Object.entries(LAYER_INFO).map(([k, v]) => [k, v.on])) as Record<LayerName, boolean>,
   };
   let raw: unknown = null;
@@ -159,7 +159,7 @@ function schedulePlan() {
 function planRequest(): PlanRequest {
   return {
     places: state.places, manualOrder: state.manualOrder, start: state.start, end: state.end,
-    settings: state.settings, noRestStretches: state.noRestStretches, vias: state.vias,
+    settings: state.settings, noRestStretches: state.noRestStretches, vias: state.vias, noMeals: state.noMeals,
   };
 }
 
@@ -448,7 +448,7 @@ function showSpeed(kmh: number) {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  start: "Start", end: "End", place: "Place", rest: "Rest point", via: "Via: park detour",
+  start: "Start", end: "End", place: "Place", rest: "Rest point", via: "Via: park detour", meal: "Suggested meal",
 };
 const REST_LABEL: Record<string, string> = { food: "hawker / food", supermarket: "supermarket", voiddeck: "HDB void deck", pavilion: "HDB pavilion", toilet: "toilet", shelter: "shelter", water: "water point", mrt: "MRT", bus: "bus stop" };
 
@@ -535,7 +535,7 @@ function renderPlan() {
         h("a", { class: "gmaps", href: leg.url, target: "_blank", rel: "noopener" }, "Open in Google Maps"),
       ));
     }
-    const label = s.kind === "place" ? String(++placeNo) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : "R";
+    const label = s.kind === "place" ? String(++placeNo) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : s.kind === "meal" ? "M" : "R";
     const t = s.time;
     const timeTxt = s.kind === "start" ? `Leave ${formatHHMM(t.departMin)}`
       : s.kind === "end" ? `Arrive ${formatHHMM(t.arriveMin)}`
@@ -543,8 +543,9 @@ function renderPlan() {
         : `${formatHHMM(t.arriveMin)}–${formatHHMM(t.departMin)}`;
     const sub: string[] = [KIND_LABEL[s.kind]];
     // D19: a "meal" stop shows the meal it counts as, for example "Meal: Lunch".
+    if (s.kind === "meal" && t.meal) sub.push(MEAL_LABEL[t.meal]); // D24
     if (s.kind === "place" && s.slot !== "any") sub.push(s.slot === "meal" && t.meal ? `Meal: ${MEAL_LABEL[t.meal]}` : SLOT_LABEL[s.slot]);
-    if ((s.kind === "rest" || s.kind === "start" || s.kind === "end") && s.restKind && REST_LABEL[s.restKind]) sub.push(REST_LABEL[s.restKind]);
+    if ((s.kind === "rest" || s.kind === "meal" || s.kind === "start" || s.kind === "end") && s.restKind && REST_LABEL[s.restKind]) sub.push(REST_LABEL[s.restKind]);
     if (t.waitMin > 0.5) sub.push(`wait ${mins(t.waitMin)}`);
     if (t.lateMin > 0.5) sub.push(`late ${mins(t.lateMin)}`);
     ol.append(h("li", { class: `stop stop-${s.kind}${t.lateMin > 0.5 ? " late" : ""}` },
@@ -564,12 +565,23 @@ function renderPlan() {
             class: "icon danger", title: "Remove this park detour", "aria-label": `Remove park detour ${s.name}`,
             onclick: () => { state.vias = state.vias.filter((v) => v.id !== s.viaId); changed(); },
           }, "✕")
-          : null,
+          : s.kind === "meal" && t.meal
+            ? h("button", {
+              class: "icon danger", title: `Remove this suggested meal (no ${t.meal} stop is suggested again until you bring it back)`,
+              "aria-label": `Remove suggested meal ${s.name}`,
+              onclick: () => { state.noMeals = withNoMeal(state.noMeals, t.meal!); changed(); },
+            }, "✕")
+            : null,
     ));
   });
   box.append(ol);
   if (state.noRestStretches.length) {
     box.append(h("button", { class: "link", onclick: () => { state.noRestStretches = []; changed(); } }, "Bring back removed rest points"));
+  }
+  if (state.noMeals.length) {
+    // D24: a removed suggested meal stays removed until this reset.
+    box.append(h("button", { id: "btn-meals-back", class: "link", onclick: () => { state.noMeals = []; changed(); } },
+      `Bring back suggested meals (${state.noMeals.map((m) => MEAL_LABEL[m]).join(", ")})`));
   }
 }
 
@@ -577,8 +589,8 @@ function renderMarkers() {
   if (plan && !planStale) {
     let n = 0;
     pmap.showStops(plan.stops.map((s) => ({
-      label: s.kind === "place" ? String(++n) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : "R",
-      kind: s.kind, at: s.at, title: s.name,
+      label: s.kind === "place" ? String(++n) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : s.kind === "meal" ? "Suggested meal" : "R",
+      kind: s.kind, at: s.at, title: s.kind === "meal" ? `Suggested meal${s.time.meal ? ` (${MEAL_LABEL[s.time.meal]})` : ""}: ${s.name}` : s.name,
     })));
   } else {
     pmap.showStops(state.places.map((p, i) => ({ label: String(i + 1), kind: "place", at: p.at, title: p.name })));
@@ -651,7 +663,7 @@ function bindSettings() {
   $("btn-plan").addEventListener("click", () => runPlan());
   $("btn-clear").addEventListener("click", () => {
     if (!confirm("Clear all places and the plan?")) return;
-    state.places = []; state.noRestStretches = []; state.vias = []; state.start = { mode: "suggest" }; state.end = { mode: "suggest" };
+    state.places = []; state.noRestStretches = []; state.vias = []; state.noMeals = []; state.start = { mode: "suggest" }; state.end = { mode: "suggest" };
     stateVersion++; plan = null; save(); pmap.showPlan(null); renderAll();
   });
   $("search").addEventListener("input", (e) => renderResults((e.target as HTMLInputElement).value));

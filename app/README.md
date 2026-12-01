@@ -143,7 +143,7 @@ npm test
 npx tsc --noEmit
 ```
 
-The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the park detour, drag-to-reorder, the backup plans (slow pace, leave-by, bail-out), the router request rules (trails, rain), the meal-place rules, the check of the saved state, the Google Maps links, the GPX file, the save checks (file names, who may save, no overwrite), the place search (trails, postal codes) and the shape of the built landmark file (`landmarkdata.test.ts`; skipped when `app/public/data/landmarks.json` is not built). They do not start the router, the map or the dev server.
+The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the park detour, drag-to-reorder, the backup plans (slow pace, leave-by, bail-out), the router request rules (trails, rain), the meal-place rules, the suggested meal stops (D24), the check of the saved state, the Google Maps links, the GPX file, the save checks (file names, who may save, no overwrite), the place search (trails, postal codes) and the shape of the built landmark file (`landmarkdata.test.ts`; skipped when `app/public/data/landmarks.json` is not built). They do not start the router, the map or the dev server.
 
 ## Source files
 
@@ -158,6 +158,18 @@ Comments use tags such as D9 or D22: the numbers of design decisions made during
 - `plan.ts`: builds the plan (start, order, legs, rest points, times).
 - `rest.ts`: extra rest points on long stretches (food, supermarket, shelter, bus stop), and the toilets and water points along each leg.
 - `schedule.ts`: times and stays. Meal windows (breakfast, lunch, dinner); a "Meal" place uses the window the walk reaches it in (D19). Earlier and later start hints.
+- `meal.ts`: the suggested meal stop (D24, decision E1). The planner adds one only when all of these are true:
+  - The walk (start to end) overlaps a meal window (breakfast, lunch, dinner, from the settings) by at least the meal stay.
+  - No place of the plan covers that meal. A place covers it when it has a meal tag that the plan counts as that meal, or when it has a food-place name (for example "Maxwell Food Centre") and its visit overlaps the window.
+  - The user did not remove the suggestion for that meal.
+
+  The best stop is picked like this:
+  - Candidates: hawker centres and food courts within 500 m of the walk line, and rest points at a hawker centre.
+  - A candidate is kept only when the walker reaches it before the window closes, with a wait of at most 30 min for the window to open.
+  - Best = the least added time (extra walking plus the wait). Tie: the one nearer the line. A rest point at a hawker centre in the window becomes the meal stop with no extra walking.
+  - The stop never goes inside a walk through a park (D22).
+
+  The stop gets the meal stay, and the later times move. It shows as "Suggested meal" in the stop list (marker "M"), on the map (an orange "Suggested meal" marker) and in the GPX file ("M Suggested meal: <name>"). Its ✕ removes it: the removed meal is saved with the plan (`noMeals`) and does not come back on "Plan again". "Bring back suggested meals" under the stop list, or "Clear", resets it. When no hawker centre fits, the plan gets a note instead of a stop. Tests: `meal.test.ts`.
 - `contingency.ts`: backup plans for a faster or slower walk (D21): slow-pace times, leave-by times, bail-out points.
 - `park.ts`: the park detour (D22). "Fill the wait with a park" adds one park, garden or nature reserve as a via stop (no stay) before a meal reached more than 30 min early; the detour adds at most the wait minus 10 min. A park with an outline gets two via stops: "Enter park" (the outline point nearest the stop before) and "Leave park" (the outline point nearest the meal place), so the walk goes through the park. The park with the longest walk inside that fits is picked first. Each detour remembers the stop the walk came from; when a new order or a new start changes that stop, the app removes the detour and searches again for the new walk (`refitVias()`), and the status line names the change.
 - `gpx.ts`: the GPX file (one track for the whole walk, one point per stop, bail-out points; stop notes with slow-pace, leave-by and skip lines) and its file name.

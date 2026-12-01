@@ -5,6 +5,7 @@ import { findOrder } from "./order.ts";
 import { type NearPoint, cutsFor, nearAlong, pickRests, spotKey } from "./rest.ts";
 import { type Meal, type Slot, type StopSpec, type StopTime, type Windows, earlierStart, formatHHMM, laterStart, parseHHMM, schedule } from "./schedule.ts";
 import { legUrl, transitUrl } from "./gmaps.ts";
+import { addMeals } from "./meal.ts";
 import { type BailPoint, DEFAULT_SLOW_PCT, LATE_TOL_MIN, bailOuts, leaveByTimes, slowTimes } from "./contingency.ts";
 import type { Matrix, Route, RouteOptions } from "./router.ts";
 
@@ -74,7 +75,8 @@ export const DEFAULT_SETTINGS: Settings = {
   slowPct: DEFAULT_SLOW_PCT,
 };
 
-export type StopKind = "start" | "place" | "rest" | "via" | "end";
+// D24: "meal" is a suggested meal stop (meal.ts): a hawker centre the planner adds, slot = its meal.
+export type StopKind = "start" | "place" | "rest" | "via" | "meal" | "end";
 
 // D22 (1 December 2026): a park detour that fills a long wait before a meal (park.ts finds it).
 // A "via" stop: walked through, no stay time. It comes right before the place beforeId, after
@@ -148,7 +150,10 @@ export interface PlanRequest {
   settings: Settings;
   noRestStretches: string[]; // stretch keys where the user removed the extra rest points
   vias?: Via[]; // D22
+  noMeals?: Meal[]; // D24: meals whose suggested meal stop the user removed
 }
+
+export type StopDraft = Omit<PlanStop, "time"> & { stayMin: number };
 
 export type RouteFn = (points: LonLat[], opt: RouteOptions) => Promise<Route>;
 export type MatrixFn = (points: LonLat[], opt: RouteOptions) => Promise<Matrix>;
@@ -241,7 +246,7 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
       : (await reachable(suggestTransit, last.at, false))?.spot;
   if (!endSpot) throw noReach(last.name, "end");
 
-  type Draft = Omit<PlanStop, "time"> & { stayMin: number };
+  type Draft = StopDraft;
   // D22: via stops go right before their place (a via of a removed place is left out).
   const viasBefore = (id: string) => (req.vias ?? []).filter((v) => v.beforeId === id)
     .flatMap((v): Draft[] => {
@@ -303,6 +308,12 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
     legs.push({ route: r });
     stops.push(b);
   }
+
+  // 3b. D24: a suggested meal stop for a meal window with no place to eat.
+  await addMeals(stops, legs, {
+    lm, paced, startMin, settings: s, noMeals: req.noMeals ?? [], notes,
+    route: (pts) => routeFn(pts, opt).catch((e) => { if (isNoConnection(e)) return null; throw e; }),
+  });
 
   // 4. Times.
   const legMin = legs.map((l) => paced(l.route.timeMin));

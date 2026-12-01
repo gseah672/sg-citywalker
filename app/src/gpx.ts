@@ -9,7 +9,7 @@ import type { Plan, PlanStop } from "./plan.ts";
 import { transitUrl } from "./gmaps.ts";
 import { formatHHMM } from "./schedule.ts";
 
-const KIND_WORD: Record<PlanStop["kind"], string> = { start: "Start", place: "", rest: "Rest", via: "Via", end: "End" };
+const KIND_WORD: Record<PlanStop["kind"], string> = { start: "Start", place: "", rest: "Rest", via: "Via", meal: "Suggested meal", end: "End" };
 
 // Text for XML: escapes the 5 special characters and drops characters XML 1.0 does not allow
 // (control characters, U+FFFE, U+FFFF, lone surrogates), so a strict app can read the file.
@@ -23,10 +23,11 @@ export function xmlText(s: string): string {
 
 const pt = (p: LonLat) => `lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}"`;
 
-// Stop labels as on the page: S, 1, 2, ..., R, V, E.
-function stopLabels(stops: PlanStop[]): string[] {
+// Stop labels as on the page: S, 1, 2, ..., R, V, M (D24 suggested meal), E.
+export function stopLabels(stops: PlanStop[]): string[] {
   let n = 0;
-  return stops.map((s) => (s.kind === "place" ? String(++n) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : "R"));
+  return stops.map((s) => (s.kind === "place" ? String(++n) : s.kind === "start" ? "S" : s.kind === "end" ? "E"
+    : s.kind === "via" ? "V" : s.kind === "meal" ? "M" : "R"));
 }
 
 function stopName(s: PlanStop, label: string): string {

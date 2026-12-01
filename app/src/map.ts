@@ -157,7 +157,10 @@ export class PlannerMap {
       el.className = `stop-marker stop-${s.kind}`;
       el.textContent = s.label;
       el.title = s.title;
-      return new maplibregl.Marker({ element: el }).setLngLat(s.at).addTo(this.map);
+      // D24: the wide "Suggested meal" pill sits above its point on a short stem, so it does not
+      // cover a stop marker beside it.
+      const opt: maplibregl.MarkerOptions = s.kind === "meal" ? { element: el, anchor: "bottom", offset: [0, -7] } : { element: el };
+      return new maplibregl.Marker(opt).setLngLat(s.at).addTo(this.map);
     });
   }
 

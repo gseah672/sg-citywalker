@@ -5,7 +5,7 @@
 import type { LonLat } from "./geo.ts";
 import type { LayerName, Spot } from "./landmarks.ts";
 import { MAX_KMH, MIN_KMH, ROUTER_KMH, type EndChoice, type Place, type Settings, type StartChoice, type Via } from "./plan.ts";
-import type { TimeWindow, Windows } from "./schedule.ts";
+import { type Meal, MEALS, type TimeWindow, type Windows } from "./schedule.ts";
 
 export interface State {
   places: Place[];
@@ -15,6 +15,7 @@ export interface State {
   settings: Settings;
   noRestStretches: string[];
   vias: Via[]; // D22: park detours
+  noMeals: Meal[]; // D24: meals whose suggested meal stop the user removed (a save from before D24 has none)
   layers: Record<LayerName, boolean>;
 }
 
@@ -41,6 +42,8 @@ function isPlace(v: unknown): v is Place {
   return isObj(v) && isText(v.id) && isText(v.name) && isLonLat(v.at) && typeof v.slot === "string" && SLOTS.has(v.slot)
     && isNum(v.stayMin, 0, BIG) && (v.optional === undefined || typeof v.optional === "boolean");
 }
+
+const isMeal = (v: unknown): v is Meal => typeof v === "string" && (MEALS as string[]).includes(v);
 
 function isVia(v: unknown): v is Via {
   return isObj(v) && isText(v.id) && isText(v.name) && isLonLat(v.at) && (v.exitAt === undefined || isLonLat(v.exitAt))
@@ -85,6 +88,12 @@ function settings(v: unknown, base: Settings): Settings {
 }
 
 // Builds a safe State from whatever JSON.parse gave. Never throws.
+// D24: the meal list after the user removes the suggested meal for `meal`. A meal already in the
+// list is not added again (a fast double-click on ✕ must not give "Lunch, Lunch").
+export function withNoMeal(noMeals: Meal[], meal: Meal): Meal[] {
+  return noMeals.includes(meal) ? noMeals : [...noMeals, meal];
+}
+
 export function cleanState(raw: unknown, base: State): State {
   if (!isObj(raw)) return structuredClone(base);
   const places = uniqueIds(list(raw.places, isPlace));
@@ -99,6 +108,7 @@ export function cleanState(raw: unknown, base: State): State {
     settings: settings(raw.settings, base.settings),
     noRestStretches: list(raw.noRestStretches, isText),
     vias: uniqueIds(list(raw.vias, isVia)).filter((v) => ids.has(v.beforeId)), // a detour for a removed place is dropped
+    noMeals: [...new Set(list(raw.noMeals, isMeal))],
     layers,
   };
 }

@@ -5,7 +5,7 @@ import { type State, cleanState } from "./state.ts";
 
 const base: State = {
   places: [], manualOrder: false, start: { mode: "suggest" }, end: { mode: "suggest" },
-  settings: structuredClone(DEFAULT_SETTINGS), noRestStretches: [], vias: [],
+  settings: structuredClone(DEFAULT_SETTINGS), noRestStretches: [], vias: [], noMeals: [],
   layers: { mrt: true, exit: false, food: true, supermarket: false, toilet: false, water: false, shelter: false, pavilion: false, voiddeck: false, bus: false },
 };
 const place = { id: "1", name: "Mount Faber", at: [103.82, 1.27], slot: "any", stayMin: 20 };

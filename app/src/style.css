@@ -103,6 +103,8 @@ a.gmaps:hover { background: #eef3fd; }
 .stop-marker.stop-start, .stop-marker.stop-end { background: #1d3557; }
 .stop-marker.stop-rest { background: #6a4c93; width: 22px; height: 22px; font-size: 0.7rem; }
 .stop-marker.stop-via { background: #2d6a4f; width: 22px; height: 22px; font-size: 0.7rem; } /* D22: park detour */
+.stop-marker.stop-meal { background: #c2410c; width: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 0.7rem; white-space: nowrap; overflow: visible; } /* D24: suggested meal (MapLibre sets position: absolute) */
+.maplibregl-marker.stop-meal::after { content: ""; position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #c2410c; } /* D24: stem to the point */
 #map .stop-marker { cursor: default; }
 
 .layers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.85rem; }
