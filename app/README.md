@@ -1,6 +1,6 @@
 # SG Citywalker: the page
 
-Plan a day of walking in Singapore. Pick places, get a start, an order and rest points. Send the walk to the iPhone as a GPX file for OsmAnd. Plain Google Maps links per leg are a backup. Planning only.
+Plan a day of walking in Singapore. Pick places, get a start, an order and rest points. Send the walk to the phone as a GPX file for OsmAnd. Plain Google Maps links per leg are a backup. Planning only.
 
 ## Parts
 
@@ -16,7 +16,8 @@ page (localhost:5173) --/gh--> Vite proxy --> GraphHopper (localhost:8989, profi
 page --> /data/landmarks.json (built once from the OSM file)
 page --> /data/elevation.json (built once from 2 SRTM tiles; climb per leg and per day)
 page --> tiles.openfreemap.org (base map)
-page --POST /api/save-gpx--> Vite (this Mac only) --> iCloud Drive/Hiking routes --> iPhone
+page --> "Download GPX" --> the browser's download folder
+(optional, off by default) page --POST /api/save-gpx--> Vite --> iCloud Drive/Hiking routes --> iPhone
 ```
 
 ## 1. Build the landmark file (once, about 30 s, 1.4 GB memory)
@@ -97,31 +98,36 @@ npm run dev
 
 Open http://localhost:5173. The status line says "Router ready" when the router answers. If another program holds port 5173, run `npm run dev -- --port 5175` and open http://localhost:5175 (each address keeps its own saved plan). `tools/start_all.sh` picks a free port by itself.
 
-## 4. Send the walk to the iPhone (D9)
+## 4. Send the walk to the phone (D9)
 
 For a new user, the short how-to is in [SETUP.md, "Use with OsmAnd"](../SETUP.md#use-with-osmand).
 
-Below the plan:
+Below the plan, **Download GPX** saves the file through the browser. Then, through a messaging app (any computer and phone):
 
-- **Save to iPhone folder**: the dev server writes the GPX file into `iCloud Drive/Hiking routes` (on this Mac: `~/Library/Mobile Documents/com~apple~CloudDocs/Hiking routes`). The folder is made on the first save. A file with the same name is never overwritten: the new file gets " (2)", " (3)" and so on.
-- **Download GPX**: the browser downloads the same file. Use it when the save fails.
-
-Through a messaging app (any computer and phone):
-
-1. Computer: "Download GPX", then drag the file into a chat with yourself (for example Telegram → Saved Messages).
+1. Computer: drag the file into a chat with yourself (for example Telegram → Saved Messages).
 2. Phone: open the chat → tap the file → Share → OsmAnd.
+3. In OsmAnd: open the track → Navigation → Follow track.
+4. Expected result: OsmAnd follows our line (covered linkways included) with voice turns. Every stop shows as a point.
 
 The page has no "Share" button: Chrome, Edge and Brave share only some file types, and .gpx is not one of them.
 
-On the iPhone (OsmAnd, free version):
+### Optional: "Save to iPhone folder" (macOS with iCloud Drive)
 
-1. Files → iCloud Drive → Hiking routes → tap the file → OsmAnd (or the messaging-app way above).
-2. In OsmAnd: open the track → Navigation → Follow track.
-3. Expected result: OsmAnd follows our line (covered linkways included) with voice turns. Every stop shows as a point.
+Off by default. To turn it on, make the file `app/.env.local` with this line, then start the page again:
+
+```
+VITE_SAVE_TO_ICLOUD=1
+```
+
+- A **Save to iPhone folder** button then shows next to "Download GPX".
+- The dev server writes the GPX file into `iCloud Drive/Hiking routes` (`~/Library/Mobile Documents/com~apple~CloudDocs/Hiking routes`). The folder is made on the first save.
+- A file with the same name is never overwritten: the new file gets " (2)", " (3)" and so on.
+- On the iPhone: Files → iCloud Drive → Hiking routes → tap the file → OsmAnd.
+- `.env.local` is git-ignored, so the setting stays on your computer.
 
 The file has one track (`trk`) for the whole walk and one point per stop (`wpt`); the stop points mark where each leg starts and ends. It has no route part (`rte`): an app makes its own route between route points. In OsmAnd, do not tap Apply on "Attach to the roads": without it, "Follow track" keeps our exact line. Keep Menu → Configure profile → Navigation settings → "Detailed track guidance" on "Ask every time", not "Always".
 
-The save works only from the page on this Mac (loopback address, Host and Origin checks, GPX body of at most 5 MB). It is part of `npm run dev` only, not of a build.
+When turned on, the save works only from the page on the same computer (loopback address, Host and Origin checks, GPX body of at most 5 MB). It is part of `npm run dev` only, not of a build.
 
 The Google Maps links per leg have no via points: Google makes its own route between the two stops.
 
@@ -156,6 +162,6 @@ Comments use tags such as D9 or D22: the numbers of design decisions made during
 - `park.ts`: the park detour (D22). "Fill the wait with a park" adds one park, garden or nature reserve as a via stop (no stay) before a meal reached more than 30 min early; the detour adds at most the wait minus 10 min. A park with an outline gets two via stops: "Enter park" (the outline point nearest the stop before) and "Leave park" (the outline point nearest the meal place), so the walk goes through the park. The park with the longest walk inside that fits is picked first. Each detour remembers the stop the walk came from; when a new order or a new start changes that stop, the app removes the detour and searches again for the new walk (`refitVias()`), and the status line names the change.
 - `gpx.ts`: the GPX file (one track for the whole walk, one point per stop, bail-out points; stop notes with slow-pace, leave-by and skip lines) and its file name.
 - `gmaps.ts`: plain Google Maps links per leg (the backup), the train or bus link on each bail-out point (`transitUrl()`, D21), and the "Train or bus times" link under a late-meal fix note (from one stop to the other, D19). `viaPoints()` is kept for an undo of D9.
-- `../server/save-gpx.mjs`: the dev-server save into `iCloud Drive/Hiking routes`, with its checks.
+- `../server/save-gpx.mjs`: the optional dev-server save into `iCloud Drive/Hiking routes`, with its checks. On only with `VITE_SAVE_TO_ICLOUD=1` in `app/.env.local` (see `../vite.config.ts`).
 - `elevation.ts`: the climb (feature 3). Heights every 30 m along a leg, read from the grid (bilinear), smoothed over 150 m. A rise counts once it reaches 5 m above the last low point. Per leg and per day, rounded to 5 m. The climb does not change the walking time.
 - `search.ts`, `landmarks.ts`, `geo.ts`: search, landmark data, distance helpers.

@@ -138,8 +138,8 @@ Steps 5 and 6 can be one step.
 
 ## Step 7. Send a walk to the phone
 
-- Any computer: "Download GPX" saves the file. Send it to the phone (for example in a chat with yourself) and open it in OsmAnd.
-- A Mac with iCloud Drive: "Save to iPhone folder" puts the file in iCloud Drive → Hiking routes. On the iPhone: Files → iCloud Drive → Hiking routes.
+1. Below the plan, click "Download GPX". The browser saves the file (normally in Downloads).
+2. Send the file to the phone. For example, drag it into a chat with yourself (Telegram → Saved Messages, WhatsApp → Message yourself), or use AirDrop or email.
 
 Then follow "Use with OsmAnd" below.
 
@@ -161,7 +161,7 @@ On the walk, the phone needs only OsmAnd and the GPX file. The planner page is n
 
 ### Each walk
 
-1. Open the GPX file on the phone and choose OsmAnd. On the iPhone: Files → iCloud Drive → Hiking routes → tap the file → OsmAnd. From a chat: tap the file → Share → OsmAnd. Expected: OsmAnd shows one line and a point for each stop.
+1. Open the GPX file on the phone and choose OsmAnd. From a chat: tap the file → Share (or Open with) → OsmAnd. Expected: OsmAnd shows one line and a point for each stop.
 2. In OsmAnd: open the track → Navigation → Follow track.
 3. If OsmAnd offers "Attach to the roads", do not tap Apply. With it, OsmAnd makes its own line and can lose the covered paths.
 4. Expected: OsmAnd follows the line with voice turns.

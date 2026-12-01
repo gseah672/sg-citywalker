@@ -15,6 +15,9 @@ import { dropIndex, moveItem, shiftFor } from "./reorder.ts";
 import { type ElevationFile, type Grid, addClimb, parseGrid } from "./elevation.ts";
 import { type State, cleanState } from "./state.ts";
 
+// "Save to iPhone folder" (iCloud Drive), off unless app/.env.local has VITE_SAVE_TO_ICLOUD=1.
+const SAVE_TO_ICLOUD = import.meta.env.VITE_SAVE_TO_ICLOUD === "1";
+
 // ---------- State (saved in this browser only; checked on load in state.ts) ----------
 const STORE_KEY = "sghp.plan.v1";
 
@@ -507,11 +510,19 @@ function renderPlan() {
       title: "Add a walk through a park before the meal, to fill the wait (at most the wait minus 10 min)",
       onclick: () => fillWaitWithPark() }, parkBusy ? "Looking for a park…" : "Fill the wait with a park")));
   }
-  box.append(h("div", { class: "gpx-row" },
-    h("button", { id: "btn-save-gpx", class: "primary", title: "Save the GPX file to iCloud Drive → Hiking routes", onclick: () => saveGpx() }, "Save to iPhone folder"),
-    h("button", { id: "btn-download-gpx", class: "secondary", onclick: () => downloadGpx() }, "Download GPX"),
-  ));
-  box.append(h("p", { class: "muted small" }, "On the iPhone: Files → iCloud Drive → Hiking routes → tap the file → OsmAnd. Google Maps links per leg are a backup: Google makes its own route between the stops."));
+  // "Save to iPhone folder" only when turned on in app/.env.local (see vite.config.ts).
+  if (SAVE_TO_ICLOUD) {
+    box.append(h("div", { class: "gpx-row" },
+      h("button", { id: "btn-save-gpx", class: "primary", title: "Save the GPX file to iCloud Drive → Hiking routes", onclick: () => saveGpx() }, "Save to iPhone folder"),
+      h("button", { id: "btn-download-gpx", class: "secondary", onclick: () => downloadGpx() }, "Download GPX"),
+    ));
+    box.append(h("p", { class: "muted small" }, "On the iPhone: Files → iCloud Drive → Hiking routes → tap the file → OsmAnd. Google Maps links per leg are a backup: Google makes its own route between the stops."));
+  } else {
+    box.append(h("div", { class: "gpx-row" },
+      h("button", { id: "btn-download-gpx", class: "primary", onclick: () => downloadGpx() }, "Download GPX"),
+    ));
+    box.append(h("p", { class: "muted small" }, "Send the file to your phone (for example in a chat with yourself) and open it in OsmAnd. Google Maps links per leg are a backup: Google makes its own route between the stops."));
+  }
   const ol = h("ol", { class: "timeline" });
   let placeNo = 0;
   plan.stops.forEach((s, i) => {
