@@ -24,7 +24,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
   padding: 0 16px 24px; z-index: 2;
 }
 .panel-head { position: sticky; top: 0; background: var(--bg); padding: 14px 0 8px; z-index: 1; border-bottom: 1px solid var(--line); }
-h1 { font-size: 1.2rem; margin: 0 0 4px; }
+h1 { font-size: 1.2rem; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+h1 .logo { flex: none; border-radius: 6px; }
 h2 { font-size: 0.95rem; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
 section { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 

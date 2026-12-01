@@ -1,3 +1,5 @@
+<img src="app/public/logo.svg" alt="SG Citywalker logo: a covered walkway over a walking path" width="96">
+
 # SG Citywalker
 
 Plan a day of walking in Singapore on your own computer.
