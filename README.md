@@ -1,11 +1,14 @@
 <img src="app/public/logo.svg" alt="SG Citywalker logo: a covered walkway over a walking path" width="96">
 
-# SG Citywalker
+# SG Citywalker: a walking route planner for Singapore
 
-Plan a day of walking in Singapore on your own computer.
+SG Citywalker is a free, open-source walking route planner for Singapore. Plan a day of walking in the city: covered walkways when it rains, hawker centre meal stops, an MRT station to start and end, and a GPX file for OsmAnd on your phone. It runs on your own computer.
 
-- Pick places on the map. The page suggests a start, an order and rest points.
-- The router finds walking paths. Rain mode prefers covered paths (roofs over footpaths).
+![SG Citywalker: a planned walk in Singapore on the map, with the stops, the times and the rest points in the side panel](docs/screenshot.jpg)
+
+- Pick places on the map. The page suggests a start (the nearest MRT exit), an order and rest points (toilets, water points, shelters, food).
+- The router finds walking paths. Rain mode prefers covered paths: sheltered linkways and other roofs over footpaths.
+- Meal stops fit breakfast, lunch and dinner times. Hawker centres come from the official NEA list.
 - The page shows the distance and the climb for each leg and for the day.
 - Export the walk as a GPX file for a phone app such as OsmAnd. A Google Maps link for each leg is a backup. How to use it on the phone: [SETUP.md, "Use with OsmAnd"](SETUP.md#use-with-osmand).
 - Planning only. Check the route, the weather and the opening times before you walk.
