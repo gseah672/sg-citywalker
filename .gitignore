@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+# Secrets
+.env
+.env.*
+*.key
+# Dependencies and build output
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.log
+# Personal location data: recorded hikes and GPS tracks
+tracks/
+*.gpx
+*.kml
+# Downloaded map and landmark data
+data/raw/
+# Routing engine test: downloaded jar, map file, LTA data and built network.
+# Tracked: the covered add-on source and its config (engine/addon/, engine/config_lta.yml).
+engine/*
+!engine/addon/
+!engine/config_lta.yml
+engine/addon/classes/
+engine/addon/tools/classes/
+app/public/data/
+# LTA DataMall files (LTA's terms do not allow copies here) and other downloaded archives
+*.zip
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*covered_linkway*

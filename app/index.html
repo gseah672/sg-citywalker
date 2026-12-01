@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-SG">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SG Citywalker</title>
+  </head>
+  <body data-pick="none">
+    <div id="map"></div>
+    <div id="pick-hint" class="pick-hint" hidden></div>
+
+    <aside id="panel" class="panel">
+      <button id="btn-sheet" class="sheet-handle" aria-label="Show or hide the panel"><span></span></button>
+      <header class="panel-head">
+        <h1>SG Citywalker</h1>
+        <div id="status" class="status" role="status" aria-live="polite">Loading…</div>
+      </header>
+
+      <section>
+        <h2>1. Places for the day</h2>
+        <div class="search-row">
+          <input id="search" type="search" placeholder="Search a park, hawker centre, MRT…" autocomplete="off" aria-label="Search places" />
+          <button id="btn-pick-place" class="secondary" title="Tap the map to add a place">+ Map</button>
+        </div>
+        <ul id="results" class="results" hidden></ul>
+        <p id="places-empty" class="muted">No places yet. Search above, tap "+ Map", or tap a landmark on the map.</p>
+        <ol id="places" class="places"></ol>
+        <div class="order-row" role="radiogroup" aria-label="Order of the places">
+          <label><input type="radio" name="order" id="order-auto" /> App finds the best order</label>
+          <label><input type="radio" name="order" id="order-manual" /> Keep my order</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Start and end</h2>
+        <div class="field">
+          <label for="start-time">Start time</label>
+          <input id="start-time" type="time" />
+        </div>
+        <div class="field">
+          <span class="field-label">Start</span>
+          <div class="field-val">
+            <div id="start-name"></div>
+            <div class="btn-row">
+              <button id="btn-pick-start" class="secondary small">Pick on map</button>
+              <button id="start-suggest" class="secondary small">Use suggestion</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="end-mode">End</label>
+          <div class="field-val">
+            <select id="end-mode">
+              <option value="suggest">Suggested (near last place)</option>
+              <option value="same">Same as start</option>
+              <option value="custom">My own end (pick on map)</option>
+            </select>
+            <div id="end-name" class="muted"></div>
+            <button id="btn-pick-end" class="secondary small">Pick on map</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. Options</h2>
+        <label class="toggle"><input id="rain" type="checkbox" /> Rain or sun: prefer covered paths</label>
+        <label class="toggle"><input id="trails" type="checkbox" /> Prefer walking routes (Southern Ridges, park connectors)</label>
+        <p class="muted small">Off: the most direct walking path.</p>
+        <label class="toggle"><input id="start-mrt" type="checkbox" /> Start at an MRT exit, even if far</label>
+        <p class="muted small">Off: the start is a bus stop when no MRT exit is within 1 km.</p>
+        <div class="field">
+          <label for="rest-km">Extra rest point every</label>
+          <span><input id="rest-km" type="number" min="0" step="0.5" class="narrow" /> km</span>
+        </div>
+        <details>
+          <summary>Settings</summary>
+          <div class="field"><label>Breakfast window</label><span><input id="breakfast-from" type="time" /> – <input id="breakfast-to" type="time" /></span></div>
+          <div class="field"><label>Lunch window</label><span><input id="lunch-from" type="time" /> – <input id="lunch-to" type="time" /></span></div>
+          <div class="field"><label>Dinner window</label><span><input id="dinner-from" type="time" /> – <input id="dinner-to" type="time" /></span></div>
+          <div class="field"><label for="meal-stay">Stay at a meal</label><span><input id="meal-stay" type="number" min="0" step="5" class="narrow" /> min</span></div>
+          <div class="field"><label for="other-stay">Stay at other places</label><span><input id="other-stay" type="number" min="0" step="5" class="narrow" /> min</span></div>
+          <div class="field"><label for="rest-stay">Stay at a rest point</label><span><input id="rest-stay" type="number" min="0" step="5" class="narrow" /> min</span></div>
+          <div class="field"><label for="speed">Walking speed</label><span><input id="speed" type="number" min="1" max="10" step="0.1" class="narrow" /> km/h</span></div>
+          <div class="field"><label for="min-km">Walking pace</label><span><input id="min-km" type="text" inputmode="numeric" placeholder="12:00" class="narrow" /> min/km</span></div>
+          <p class="muted small">On normal paths. Change either one. Default 5 km/h (12:00 min/km), the router's speed. Trails and steps are slower by the same ratio.</p>
+          <div class="field"><label for="slow-pct">Slow pace: extra walking time</label><span><input id="slow-pct" type="number" min="0" max="100" step="5" class="narrow" /> %</span></div>
+          <p class="muted small">The plan also shows each arrival at this slower pace (waits and stays unchanged). 0: not shown.</p>
+        </details>
+      </section>
+
+      <div class="actions">
+        <button id="btn-plan" class="primary">Plan route</button>
+        <button id="btn-clear" class="secondary">Clear</button>
+      </div>
+
+      <section id="plan-section" hidden>
+        <h2>4. Your plan</h2>
+        <div id="plan"></div>
+      </section>
+
+      <section>
+        <h2>Map layers</h2>
+        <div id="layers" class="layers"></div>
+      </section>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

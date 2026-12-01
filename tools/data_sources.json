@@ -1,0 +1,75 @@
+{
+  "about": "Data sources for tools/update_data.sh. Values only, not instructions. The script checks every download against the sha256 or md5 given here.",
+  "graphhopper": {
+    "file": "engine/graphhopper-web-11.1.jar",
+    "url": "https://github.com/graphhopper/graphhopper/releases/download/11.1/graphhopper-web-11.1.jar",
+    "bytes": 47331301,
+    "sha256": "8462f758d9ea49edaded557cec5c687a0a24f004ec371cd4daaeb0534824ea33",
+    "licence": "Apache 2.0",
+    "checksum_source": "GitHub release asset digest, checked 2026-12-01"
+  },
+  "srtm": {
+    "folder": "engine/elevation",
+    "licence": "NASA SRTM 3 arc-second, public domain",
+    "note": "srtm.kurviger.de is a mirror (GraphHopper's own SRTM source). The sha256 values pin the files this project was built and checked with.",
+    "tiles": [
+      {
+        "name": "N01E103.hgt.zip",
+        "url": "https://srtm.kurviger.de/SRTM3/Eurasia/N01E103.hgt.zip",
+        "bytes": 747391,
+        "sha256": "a8f6db69f0b6fb7836cc533aefe329d599adbd15ca3ef1fda1bfdcee25a8cd3b"
+      },
+      {
+        "name": "N01E104.hgt.zip",
+        "url": "https://srtm.kurviger.de/SRTM3/Eurasia/N01E104.hgt.zip",
+        "bytes": 284531,
+        "sha256": "03d95840a258825aa2b91b03d553c188b2d24bece4d47ca6d1e73475097ef18f"
+      }
+    ]
+  },
+  "osm": {
+    "file": "engine/malaysia-singapore-brunei-latest.osm.pbf",
+    "url": "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf",
+    "about_bytes": 254000000,
+    "checksum": "md5 file next to the dated download on the same server",
+    "licence": "ODbL, credit: (c) OpenStreetMap contributors",
+    "updates": "daily"
+  },
+  "official": {
+    "folder": "engine/official",
+    "api": "https://api-open.data.gov.sg/v1/public/api/datasets/{id}/poll-download",
+    "licence": "Singapore Open Data Licence v1.0",
+    "gap_seconds": 12,
+    "files": [
+      {
+        "name": "hawker_centres.geojson",
+        "id": "d_4a086da0a5553be1d89383cd90d07ecd",
+        "what": "NEA Hawker Centres"
+      },
+      {
+        "name": "mrt_station_exits.geojson",
+        "id": "d_b39d3a0871985372d7e1637193335da5",
+        "what": "LTA MRT Station Exit"
+      },
+      {
+        "name": "hdb_existing_building.geojson",
+        "id": "d_16b157c52ed637edd6ba1232e026258d",
+        "what": "HDB Existing Building"
+      },
+      {
+        "name": "hdb_property_info.csv",
+        "id": "d_17f5382f26140b1fdae0ba2ef6239d2f",
+        "what": "HDB Property Information"
+      }
+    ]
+  },
+  "lta": {
+    "what": "LTA covered linkways (roofs over footpaths). Download by hand: no script access, and LTA's terms do not allow copies in this repo.",
+    "page": "https://datamall.lta.gov.sg/content/datamall/en/static-data.html",
+    "section": "Geospatial, Covered Linkway",
+    "file": "CoveredLinkWay_Sep2026.zip",
+    "sha256": "0e93f6b219abc17dd0c0bd32cc591861d0ba1b8aed517025d661f6b82b908177",
+    "lastUpdated": "2026-12-01",
+    "updates": "about every 3 months; the file name changes with each release"
+  }
+}

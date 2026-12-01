@@ -1,0 +1,40 @@
+# Router settings: covered add-on with OSM tags + LTA linkways (-Dsg.covered.lta=lta/covered_linkway_wgs84.geojson).
+# Flex mode only (no CH/LM), so per-request custom models work without limits.
+graphhopper:
+  datareader.file: malaysia-singapore-brunei-latest.osm.pbf
+  graph.location: graph-cache-lta
+  profiles:
+    - name: foot
+      custom_model_files: [foot.json]
+    - name: hike
+      custom_model_files: [hike.json]
+  profiles_ch: []
+  profiles_lm: []
+  graph.encoded_values: covered, foot_access, foot_priority, foot_average_speed, foot_road_access, foot_network, hike_rating, mtb_rating, country, road_class, road_environment, surface, footway, crossing, osm_way_id
+  prepare.min_network_size: 200
+  prepare.subnetworks.threads: 1
+  # Longest straight line between two points of one request. Singapore is about 50 km across.
+  # Kept low because GraphHopper answers any web page (CORS *), so a page cannot ask for huge routes.
+  routing.non_ch.max_waypoint_distance: 60000
+  # A route search stops after 20 s. (The /isochrone and /spt endpoints have no setting for a limit;
+  # they run on this computer only, and their cost stays within one search of this map.)
+  routing.timeout_ms: 20000
+  import.osm.ignored_highways: motorway,trunk,construction
+  graph.dataaccess.default_type: RAM_STORE
+
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: localhost
+      max_request_header_size: 50k
+  request_log:
+    appenders: []
+  # No admin port: it accepts POST tasks from any web page.
+  admin_connectors: []
+
+logging:
+  appenders:
+    - type: console
+      time_zone: UTC
+      log_format: "%d{HH:mm:ss} %-5level %logger{20} - %msg%n"

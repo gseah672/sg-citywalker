@@ -1,0 +1,21 @@
+{
+  "name": "sg-citywalker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test --test-concurrency=2 --experimental-strip-types --no-warnings src/*.test.ts server/*.test.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "6.20.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}
