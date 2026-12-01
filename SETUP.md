@@ -123,14 +123,16 @@ Open http://localhost:5173. The status line says "Router ready."
 
 Steps 5 and 6 can be one step.
 
-- macOS: double-click `SG Citywalker.command` in the repo folder. A Terminal window opens. It starts the router, then the page, then opens http://localhost:5173 in the browser. This takes about 15 s.
+- macOS: double-click `SG Citywalker.command` in the repo folder. A Terminal window opens. It starts the router, then the page, then opens the page in the browser (normally http://localhost:5173). This takes about 15 s.
 - Linux or WSL: `bash tools/start_all.sh`.
 - Stop: press Ctrl+C in that window, or close the window. The router and the page both stop.
 - A router or page that already runs is used, not started again, and it is not stopped at the end.
 - Quicker access on macOS: drag `SG Citywalker.command` to the right side of the Dock (next to the Trash), or make an alias on the Desktop (right-click → Make Alias).
 - The first time, macOS can ask if Terminal may use the folder (for example Desktop). Click Allow.
 - If macOS blocks the file (possible when the repo came as a zip from a browser, not with `git clone`): System Settings → Privacy & Security → Open Anyway.
-- Another page port: `PORT=5175 bash tools/start_all.sh`. The router log is in `engine/router.log`.
+- The port is chosen for you. If the page already runs on a port from 5173 to 5199, that page opens. Else the first free port from 5173 up is used, and the window says which.
+- The page keeps its saved plan and settings per port. So a new port starts with the default settings. To always use one port: `PORT=5175 bash tools/start_all.sh`.
+- The router log is in `engine/router.log`.
 
 ## Step 7. Send a walk to the phone
 
@@ -217,4 +219,4 @@ Add this line. Change `$HOME/sg-citywalker` to the folder of the repo. On an Int
 | `data.gov.sg gave no file link` | The free limit was hit. Wait a few minutes and run again. |
 | `No route network yet` | Run step 4 first. |
 | The page says the router does not answer | Start the router (step 5). |
-| Port 5173 is in use | `npm run dev -- --port 5175`, then open http://localhost:5175. |
+| Port 5173 is in use | Use the one-click start (it picks a free port), or `npm run dev -- --port 5175` and open http://localhost:5175. |

@@ -3,13 +3,34 @@
 # macOS: double-click "SG Citywalker.command" in the repo folder. It runs this script.
 # Stop both with Ctrl+C, or close the window.
 # Usage (from anywhere in the repo): bash tools/start_all.sh
-#   Another page port:        PORT=5175 bash tools/start_all.sh
+#   The page port: if the page already runs on a port from 5173 to 5199, that page is used.
+#   Else the first free port from 5173 up is used. A fixed port: PORT=5175 bash tools/start_all.sh
 #   Do not open the browser:  NO_OPEN=1 bash tools/start_all.sh
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
-PORT=${PORT:-5173}
-case "$PORT" in ''|*[!0-9]*) die "PORT must be a number." ;; esac
+FIRST=${PORT_FROM:-5173}   # PORT_FROM: first port to try (for tests)
+case "${PORT:-0}$FIRST" in *[!0-9]*) die "PORT and PORT_FROM must be numbers." ;; esac
+LAST=$((FIRST + 26))
+
+# Our page answers with its title. Another program on the port does not.
+page_at() { curl -s -m 2 "http://localhost:$1/" 2>/dev/null | grep -q "SG Citywalker"; }
+# Free: nothing answers on the port, on IPv4 or IPv6 (curl exit 7 = could not connect).
+port_free() {
+  local h rc
+  for h in 127.0.0.1 "[::1]"; do
+    rc=0; curl -s -m 1 -o /dev/null "http://$h:$1/" 2>/dev/null || rc=$?
+    [ "$rc" -eq 7 ] || return 1
+  done
+}
+if [ -z "${PORT:-}" ]; then
+  for p in $(seq "$FIRST" "$LAST"); do page_at "$p" && { PORT=$p; break; }; done
+fi
+if [ -z "${PORT:-}" ]; then
+  for p in $(seq "$FIRST" "$LAST"); do port_free "$p" && { PORT=$p; break; }; done
+  [ -n "${PORT:-}" ] || die "No free port from $FIRST to $LAST. Close a program, or set one: PORT=5200 bash tools/start_all.sh"
+  [ "$PORT" = "$FIRST" ] || echo "Port $FIRST is in use. Using port $PORT. (The page keeps its saved plan and settings per port.)"
+fi
 URL="http://localhost:$PORT"
 LOG="$ENG/router.log"
 VITE="$ROOT/app/node_modules/.bin/vite"
@@ -34,8 +55,7 @@ open_page() {
   else echo "Open $URL in your browser."
   fi
 }
-# Our page answers with its title. Another program on the port does not.
-page_up() { curl -s -m 2 "$URL/" 2>/dev/null | grep -q "SG Citywalker"; }
+page_up() { page_at "$PORT"; }
 
 # 1. The router
 if router_running; then
