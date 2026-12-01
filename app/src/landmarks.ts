@@ -1,14 +1,21 @@
 // Landmark data (built by engine/addon/tools/ExtractLandmarks.java from the OSM file).
 import { type LonLat, distanceM } from "./geo.ts";
 
-export type Row = [number, number, string];
+// P1: an HDB void deck or pavilion row can carry the block's 6-digit postal code as a 4th item.
+export type Row = [number, number, string, string?];
 // D22: a park, garden or nature reserve can carry its outline: [lon1, lat1, lon2, lat2, ...].
-export type PlaceRow = [number, number, string, string] | [number, number, string, string, number[]];
+// P1: a place with an OSM addr:postcode carries it as a 6th item (the 5th is then the outline or null).
+export type PlaceRow = [number, number, string, string, (number[] | null)?, string?];
+// C1 (data part): a named trail: [lon, lat, name, length in m, lines]. lon, lat: the point at half the
+// length. lines: [lon1, lat1, lon2, lat2, ...] lists in walking order; the first point of the first
+// line and the last point of the last line are the trail's two ends.
+export type TrailRow = [number, number, string, number, number[][]];
 
 export interface Landmarks {
   source: string;
   layers: { mrt: Row[]; exit: Row[]; bus: Row[]; toilet: Row[]; water: Row[]; food: Row[]; shelter: Row[]; supermarket: Row[]; voiddeck: Row[]; pavilion: Row[] };
   places: PlaceRow[];
+  trails?: TrailRow[]; // older files have none
 }
 
 export type LayerName = keyof Landmarks["layers"];

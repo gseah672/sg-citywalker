@@ -40,8 +40,8 @@ The data is not in this repo. `tools/update_data.sh` downloads it and records th
 
 | Data | Source | Updates | How |
 |---|---|---|---|
-| Paths, places, toilets, shelters | OpenStreetMap (Geofabrik) | daily | automatic |
-| Hawker centres, MRT exits, HDB blocks | data.gov.sg | varies | automatic |
+| Paths, places, trails, toilets, shelters | OpenStreetMap (Geofabrik) | daily | automatic |
+| Hawker centres, MRT exits, HDB blocks and postal codes | data.gov.sg | varies | automatic |
 | Heights | NASA SRTM | fixed | automatic, once |
 | Covered linkways | LTA DataMall | about every 3 months | by hand |
 

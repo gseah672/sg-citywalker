@@ -598,7 +598,7 @@ function renderResults(q: string) {
       h("button", {
         class: "result",
         onclick: () => { addPlace(s); ($("search") as HTMLInputElement).value = ""; box.hidden = true; },
-      }, h("span", {}, s.name), h("span", { class: "muted" }, ` ${kindLabel(s.kind)}${s.near ? ` · near ${s.near}` : ""}`)),
+      }, h("span", {}, s.name), h("span", { class: "muted" }, ` ${kindLabel(s.kind)}${s.postcode ? ` · ${s.postcode}` : ""}${s.near ? ` · near ${s.near}` : ""}`)),
     ));
   }
 }

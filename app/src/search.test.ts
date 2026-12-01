@@ -71,3 +71,59 @@ test("D23: stations and exits carry no 'near' label; labels read well", () => {
   assert.equal(kindLabel("water"), "water point");
   assert.equal(kindLabel("fast_food"), "fast food");
 });
+
+// Landmark data (2 December 2026): trails, new place kinds, postal codes (P1).
+const lm2: Landmarks = {
+  ...lm,
+  layers: { ...lm.layers, voiddeck: [[103.845231, 1.433718, "Blk 338B Yishun Ave 6 void deck", "762338"], [103.94, 1.35, "Blk 53 void deck"]] },
+  places: [
+    ...lm.places,
+    [103.85, 1.30, "Fairmont", "hotel", null, "189560"],
+    [103.96, 1.31, "Changi Beach", "beach"],
+    [103.78, 1.35, "Bukit Timah Nature Reserve", "nature_reserve", [103.77, 1.34, 103.79, 1.34, 103.78, 1.36]],
+    [103.94, 1.354, "Tampines Secondary School", "school", null, "529176"],
+  ],
+  trails: [[103.825, 1.342, "Lornie Trail", 2071, [[103.8295, 1.3427, 103.825, 1.342, 103.8205, 1.3419]]]],
+};
+const s2 = new PlaceSearch(lm2);
+
+test("trails: a trail is found by name with kind 'trail' at its middle point", () => {
+  const hit = s2.find("lornie")[0];
+  assert.equal(hit.name, "Lornie Trail");
+  assert.equal(hit.kind, "trail");
+  assert.deepEqual(hit.at, [103.825, 1.342]);
+  assert.equal(kindLabel("trail"), "trail");
+});
+
+test("trails: a landmark file without trails still loads", () => {
+  assert.equal(new PlaceSearch(lm).find("lornie").length, 0);
+});
+
+test("new place kinds: hotel, beach and nature reserve are found and ranked", () => {
+  assert.equal(s2.find("fairmont")[0].kind, "hotel");
+  assert.equal(s2.find("changi beach")[0].kind, "beach");
+  assert.equal(s2.find("bukit timah")[0].kind, "nature_reserve");
+  assert.equal(kindLabel("swimming_pool"), "swimming pool");
+  assert.equal(kindLabel("sports_centre"), "sports centre");
+  // A school ranks below a mall when both match only by area.
+  const t2 = s2.find("tampines").map((h) => h.kind);
+  assert.ok(t2.indexOf("mall") < t2.indexOf("school"));
+});
+
+test("P1: a 6-digit query finds an HDB block by its postal code, first", () => {
+  const hits = s2.find("762338");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].name, "Blk 338B Yishun Ave 6");
+  assert.equal(hits[0].kind, "hdb_block");
+  assert.equal(hits[0].postcode, "762338");
+});
+
+test("P1: an OSM place is found by its addr:postcode; a part of a code finds nothing", () => {
+  assert.equal(s2.find("189560")[0].name, "Fairmont");
+  assert.equal(s2.find("189560")[0].postcode, "189560");
+  assert.equal(s2.find("18956").length, 0);
+  // A name search still shows the code.
+  assert.equal(s2.find("fairmont")[0].postcode, "189560");
+  // No code: no postcode on the hit.
+  assert.equal(s2.find("changi beach")[0].postcode, undefined);
+});

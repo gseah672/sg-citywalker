@@ -6,7 +6,7 @@ Plan a day of walking in Singapore. Pick places, get a start, an order and rest 
 
 - `app/`: the page (TypeScript + Vite + MapLibre, no framework).
 - `engine/`: the router (GraphHopper 11.1 + the covered add-on). It runs on your computer at `localhost:8989`.
-- `app/public/data/landmarks.json`: MRT stations and exits, bus stops, toilets, water points, shelters, supermarkets, HDB void decks and pavilions, food places and search places (parks, gardens and nature reserves with a closed outline also keep that outline, D22). Git-ignored. Rebuild it from the OSM file and the official files (step 1).
+- `app/public/data/landmarks.json`: MRT stations and exits, bus stops, toilets, water points, shelters, supermarkets, HDB void decks and pavilions, food places, search places and named trails. Parks, gardens and nature reserves with an outline keep that outline (D22), also when OSM maps them as a multipolygon relation. HDB void decks and pavilions keep the block's postal code; places keep their OSM `addr:postcode` (P1). Row formats: `engine/addon/README.md`. Git-ignored. Rebuild it from the OSM file and the official files (step 1).
 - `engine/official/`: 4 official files from data.gov.sg (git-ignored). Step 1 says how to get them.
 - `app/public/data/elevation.json`: a Singapore height grid for the climb (feature 3). Git-ignored. Built from 2 SRTM tiles in `engine/elevation/` (step 1c).
 - `app/public/data/sources.json`: the date the data.gov.sg files were downloaded. The map credit shows it. Git-ignored. `tools/update_data.sh` writes it.
@@ -55,7 +55,7 @@ javac -d addon/tools/classes -cp graphhopper-web-11.1.jar addon/tools/ExtractLan
 java -Xmx3g -cp "addon/tools/classes:graphhopper-web-11.1.jar" ExtractLandmarks malaysia-singapore-brunei-latest.osm.pbf ../app/public/data official
 ```
 
-Expected result: `app/public/data/landmarks.json`, about 1.8 MB. The tool prints "park outlines: 613" (of 706 parks, gardens and nature reserves).
+Expected result: `app/public/data/landmarks.json`, about 2.1 MB. The tool prints "places: 13356 (postal codes: 4352)", "trails: 105" and "park outlines: 655" (OSM extract of 1 December 2026).
 
 ### 1c. Build the height grid (once, about 1 s)
 
@@ -143,7 +143,7 @@ npm test
 npx tsc --noEmit
 ```
 
-The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the park detour, drag-to-reorder, the backup plans (slow pace, leave-by, bail-out), the router request rules (trails, rain), the meal-place rules, the check of the saved state, the Google Maps links, the GPX file and the save checks (file names, who may save, no overwrite). They do not start the router, the map or the dev server.
+The tests cover the order finder, the plan builder (with a fake router), rest points, the climb (with a made-up height grid), the park detour, drag-to-reorder, the backup plans (slow pace, leave-by, bail-out), the router request rules (trails, rain), the meal-place rules, the check of the saved state, the Google Maps links, the GPX file, the save checks (file names, who may save, no overwrite), the place search (trails, postal codes) and the shape of the built landmark file (`landmarkdata.test.ts`; skipped when `app/public/data/landmarks.json` is not built). They do not start the router, the map or the dev server.
 
 ## Source files
 
@@ -164,5 +164,5 @@ Comments use tags such as D9 or D22: the numbers of design decisions made during
 - `gmaps.ts`: plain Google Maps links per leg (the backup), the train or bus link on each bail-out point (`transitUrl()`, D21), and the "Train or bus times" link under a late-meal fix note (from one stop to the other, D19). `viaPoints()` is kept for an undo of D9.
 - `../server/save-gpx.mjs`: the optional dev-server save into `iCloud Drive/Hiking routes`, with its checks. On only with `VITE_SAVE_TO_ICLOUD=1` in `app/.env.local` (see `../vite.config.ts`).
 - `elevation.ts`: the climb (feature 3). Heights every 30 m along a leg, read from the grid (bilinear), smoothed over 150 m. A rise counts once it reaches 5 m above the last low point. Per leg and per day, rounded to 5 m. The climb does not change the walking time.
-- `search.ts`: the place search (D23). It searches every layer of the landmark file: places, food places, MRT stations and exits, HDB blocks, pavilions, supermarkets, bus stops, toilets, water points and shelters. Each hit shows its kind and the nearest MRT/LRT station, and the station name is searchable ("fairprice tampines"). Street words match in the long or the short form ("avenue" finds "Ave"). Tests: `search.test.ts`.
+- `search.ts`: the place search (D23). It searches every layer of the landmark file: places, food places, MRT stations and exits, HDB blocks, pavilions, supermarkets, bus stops, toilets, water points and shelters. Each hit shows its kind and the nearest MRT/LRT station, and the station name is searchable ("fairprice tampines"). Street words match in the long or the short form ("avenue" finds "Ave"). Named trails have the kind "trail"; picking one adds its middle point as a plain place (the trail route, "Enter trail" and "Leave trail", is separate work). A 6-digit query finds a place by its postal code (P1), and the result row shows the code. Kinds rank as `KIND_RANK`: parks, reserves, peaks, viewpoints and trails first; schools, restaurants and pavilions near the end. Tests: `search.test.ts`.
 - `landmarks.ts`, `geo.ts`: landmark data, distance helpers.

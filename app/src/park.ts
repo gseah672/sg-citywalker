@@ -83,7 +83,7 @@ async function detourBefore(plan: Plan, i: number, req: PlanRequest, lm: Landmar
     .filter((r) => !viaNames.has(r[2]))
     .filter((r) => plan.stops.every((x) => distanceM(x.at, [r[0], r[1]]) > NEAR_STOP_M && !(r[4] && inRing(x.at, r[4]))))
     .map((r) => {
-      const { at, exitAt } = entryExit([r[0], r[1]], r[4], A.at, b.at);
+      const { at, exitAt } = entryExit([r[0], r[1]], r[4] ?? undefined, A.at, b.at);
       const pts = exitAt ? [A.at, at, exitAt, b.at] : [A.at, at, b.at];
       let line = 0;
       for (let k = 1; k < pts.length; k++) line += distanceM(pts[k - 1], pts[k]);
