@@ -133,6 +133,13 @@ function setPickMode(m: PickMode) {
 // ---------- Actions ----------
 let nextId = Date.now();
 function addPlace(spot: Spot) {
+  // C1: a trail from search is walked end to end (two via stops, no stay time).
+  if (spot.kind === "trail") {
+    state.places.push({ id: String(nextId++), name: spot.name, at: spot.at, slot: "any", stayMin: 0, trail: true });
+    changed();
+    pmap.fitTo(state.places.map((p) => p.at));
+    return;
+  }
   const slot: Slot = isMealPlace(spot) ? "meal" : "any"; // D19 (was D14: hawkers start as Lunch)
   const stayMin = slot === "any" ? state.settings.otherStayMin : state.settings.mealStayMin;
   state.places.push({ id: String(nextId++), name: spot.name, at: spot.at, slot, stayMin });
@@ -387,12 +394,14 @@ function renderPlaces() {
       h("span", { class: "num" }, String(i + 1)),
       h("div", { class: "place-main" },
         h("div", { class: "place-name", title: p.name }, p.name),
-        h("div", { class: "place-ctl" }, slot, h("label", { class: "stay" }, stay, " min"),
-          // D21: an optional place shows what a skip saves.
-          h("label", { class: "stay", title: "Skip it if you are running late. The plan shows what a skip saves." },
-            h("input", { type: "checkbox", checked: !!p.optional, "aria-label": `${p.name} is optional`,
-              onchange: (e) => { if ((e.target as HTMLInputElement).checked) p.optional = true; else delete p.optional; changed(); } }),
-            " Optional")),
+        // C1: a trail has no slot, stay or skip: the plan walks it from one end to the other.
+        p.trail ? h("div", { class: "place-ctl muted small" }, "Trail: walked end to end")
+          : h("div", { class: "place-ctl" }, slot, h("label", { class: "stay" }, stay, " min"),
+            // D21: an optional place shows what a skip saves.
+            h("label", { class: "stay", title: "Skip it if you are running late. The plan shows what a skip saves." },
+              h("input", { type: "checkbox", checked: !!p.optional, "aria-label": `${p.name} is optional`,
+                onchange: (e) => { if ((e.target as HTMLInputElement).checked) p.optional = true; else delete p.optional; changed(); } }),
+              " Optional")),
       ),
       h("div", { class: "place-btns" },
         h("button", { class: "icon danger", title: "Remove", "aria-label": `Remove ${p.name}`, onclick: () => {
@@ -541,7 +550,7 @@ function renderPlan() {
       : s.kind === "end" ? `Arrive ${formatHHMM(t.arriveMin)}`
         : s.kind === "via" ? `${viaVerb(s)} ${formatHHMM(t.arriveMin)}`
         : `${formatHHMM(t.arriveMin)}–${formatHHMM(t.departMin)}`;
-    const sub: string[] = [KIND_LABEL[s.kind]];
+    const sub: string[] = [s.kind === "via" && s.trail ? "Via: trail walk" : KIND_LABEL[s.kind]];
     // D19: a "meal" stop shows the meal it counts as, for example "Meal: Lunch".
     if (s.kind === "meal" && t.meal) sub.push(MEAL_LABEL[t.meal]); // D24
     if (s.kind === "place" && s.slot !== "any") sub.push(s.slot === "meal" && t.meal ? `Meal: ${MEAL_LABEL[t.meal]}` : SLOT_LABEL[s.slot]);
@@ -590,7 +599,9 @@ function renderMarkers() {
     let n = 0;
     pmap.showStops(plan.stops.map((s) => ({
       label: s.kind === "place" ? String(++n) : s.kind === "start" ? "S" : s.kind === "end" ? "E" : s.kind === "via" ? "V" : s.kind === "meal" ? "Suggested meal" : "R",
-      kind: s.kind, at: s.at, title: s.kind === "meal" ? `Suggested meal${s.time.meal ? ` (${MEAL_LABEL[s.time.meal]})` : ""}: ${s.name}` : s.name,
+      kind: s.kind, at: s.at,
+      title: s.kind === "meal" ? `Suggested meal${s.time.meal ? ` (${MEAL_LABEL[s.time.meal]})` : ""}: ${s.name}`
+        : s.trail ? `${viaVerb(s)}: ${s.name}` : s.name, // C1
     })));
   } else {
     pmap.showStops(state.places.map((p, i) => ({ label: String(i + 1), kind: "place", at: p.at, title: p.name })));

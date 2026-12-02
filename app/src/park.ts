@@ -131,12 +131,12 @@ async function detourBefore(plan: Plan, i: number, req: PlanRequest, lm: Landmar
 }
 
 // The stop the walk into stops[i] comes from, with rest points, park detours and suggested
-// meal stops (D24) left out: a place (by id) or the start spot.
+// meal stops (D24) left out: a place (by id; C1: a trail counts as its place) or the start spot.
 export function fromKey(plan: Plan, i: number): string {
   let a = i - 1;
-  while (a > 0 && (plan.stops[a].kind === "rest" || plan.stops[a].kind === "via" || plan.stops[a].kind === "meal")) a--;
+  while (a > 0 && (plan.stops[a].kind === "rest" || (plan.stops[a].kind === "via" && !plan.stops[a].trail) || plan.stops[a].kind === "meal")) a--;
   const s = plan.stops[a];
-  return s.kind === "place" ? `place:${s.placeId}` : `start:${s.name}@${s.at[0].toFixed(5)},${s.at[1].toFixed(5)}`;
+  return s.placeId ? `place:${s.placeId}` : `start:${s.name}@${s.at[0].toFixed(5)},${s.at[1].toFixed(5)}`;
 }
 
 // Find again. After a plan build, each park detour

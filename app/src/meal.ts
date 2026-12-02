@@ -90,7 +90,7 @@ export async function addMeals(stops: StopDraft[], legs: { route: Route }[], c: 
     const byKey = new Map(hawkers.filter((h) => !inPlan.has(spotKey(h))).map((h) => [spotKey(h), h]));
     const pool = [...byKey].map(([key, h]) => ({ ...h, kind: key }));
     legs.forEach((l, k) => {
-      if (stops[k].kind === "via" && stops[k].viaPart === "in") return; // never cut the walk through a park
+      if (stops[k].kind === "via" && stops[k].viaPart === "in") return; // never cut the walk through a park or along a trail (C1)
       for (const p of nearAlong(l.route.line, pool, MEAL_NEAR_M)) {
         const share = l.route.distanceM > 0 ? p.alongM / l.route.distanceM : 0;
         const arrive = times[k].departMin + legMin[k] * share + p.offM / mPerMin;

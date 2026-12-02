@@ -72,7 +72,7 @@ export class PlaceSearch {
       (rows ?? []).forEach((r) => add(r[0], r[1], name(r[2]), kind, r[3]));
     layer(lm.layers.mrt, "mrt");
     layer(lm.layers.food, "food");
-    // A trail is found by name. Picking it adds its middle point as a plain place (the trail route is separate work).
+    // A trail is found by name. Picking it adds a trail stop: the plan walks the whole trail (C1, trail.ts).
     (lm.trails ?? []).forEach((t) => add(t[0], t[1], t[2], "trail"));
     lm.places.forEach((r) => add(r[0], r[1], r[2], r[3] === "station" ? "mrt" : r[3], r[5]));
     layer(lm.layers.exit, "mrt_exit");

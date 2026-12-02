@@ -60,15 +60,17 @@ function dur(m: number): string {
 }
 
 // D22: "Enter" and "Leave" for a walk through a park, "Pass" for a one-point park.
+// C1: "Enter trail" and "Leave trail" for a trail walked end to end.
 export function viaVerb(s: PlanStop): string {
-  return s.viaPart === "in" ? "Enter park" : s.viaPart === "out" ? "Leave park" : "Pass";
+  const what = s.trail ? "trail" : "park";
+  return s.viaPart === "in" ? `Enter ${what}` : s.viaPart === "out" ? `Leave ${what}` : "Pass";
 }
 
 function stopDesc(s: PlanStop, slowPct = 0): string {
   const t = s.time;
   const main = s.kind === "start" ? `Leave ${formatHHMM(t.departMin)}`
     : s.kind === "end" ? `Arrive ${formatHHMM(t.arriveMin)}`
-      : s.kind === "via" ? `${viaVerb(s)} ${formatHHMM(t.arriveMin)} (park detour, no stop)`
+      : s.kind === "via" ? `${viaVerb(s)} ${formatHHMM(t.arriveMin)} (${s.trail ? "trail walk" : "park detour"}, no stop)`
       : `Arrive ${formatHHMM(t.arriveMin)}, leave ${formatHHMM(t.departMin)}`;
   return [main, ...checkLines(s, slowPct)].join(". ");
 }

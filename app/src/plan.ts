@@ -6,6 +6,7 @@ import { type NearPoint, cutsFor, nearAlong, pickRests, spotKey } from "./rest.t
 import { type Meal, type Slot, type StopSpec, type StopTime, type Windows, earlierStart, formatHHMM, laterStart, parseHHMM, schedule } from "./schedule.ts";
 import { legUrl, transitUrl } from "./gmaps.ts";
 import { addMeals } from "./meal.ts";
+import { type TrailWalk, findTrail, trailPieces, trailWalk } from "./trail.ts";
 import { type BailPoint, DEFAULT_SLOW_PCT, LATE_TOL_MIN, bailOuts, leaveByTimes, slowTimes } from "./contingency.ts";
 import type { Matrix, Route, RouteOptions } from "./router.ts";
 
@@ -16,6 +17,7 @@ export interface Place {
   slot: Slot;
   stayMin: number;
   optional?: boolean; // D21: a place to skip when running late
+  trail?: boolean; // C1: a named trail from search: walked end to end (trail.ts)
 }
 
 export type StartChoice = { mode: "suggest" } | { mode: "custom"; spot: Spot };
@@ -104,7 +106,8 @@ export interface PlanStop {
   stretchKey?: string; // rest stops: the stretch they belong to (used to remove them)
   optional?: boolean; // D21
   viaId?: string; // D22: via stops (used to remove them)
-  viaPart?: "in" | "out"; // D22: enter or leave the park (a via with exitAt)
+  viaPart?: "in" | "out"; // D22: enter or leave the park (a via with exitAt); C1: enter or leave the trail
+  trail?: boolean; // C1: a via stop of a trail walk (placeId is the trail's place id)
   time: StopTime;
   check?: StopCheck; // D21
 }
@@ -153,7 +156,8 @@ export interface PlanRequest {
   noMeals?: Meal[]; // D24: meals whose suggested meal stop the user removed
 }
 
-export type StopDraft = Omit<PlanStop, "time"> & { stayMin: number };
+// through (C1): points the leg into this stop goes through (the trail between Enter and Leave).
+export type StopDraft = Omit<PlanStop, "time"> & { stayMin: number; through?: LonLat[] };
 
 export type RouteFn = (points: LonLat[], opt: RouteOptions) => Promise<Route>;
 export type MatrixFn = (points: LonLat[], opt: RouteOptions) => Promise<Matrix>;
@@ -239,11 +243,29 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
 
   // 2. Start and end.
   const first = ordered[0], last = ordered[ordered.length - 1];
-  const startSpot = req.start.mode === "custom" ? req.start.spot : (await startFor(first))?.spot;
+  // C1: the walk along each trail stop. It enters at the trail end nearest the stop before
+  // (a trail before it: that trail's Leave point). First with a suggested start: see trail.ts.
+  const walks = new Map<string, TrailWalk>();
+  let prevAt: LonLat | null = req.start.mode === "custom" ? req.start.spot.at : null;
+  ordered.forEach((p, k) => {
+    const row = p.trail ? findTrail(lm, p) : null;
+    if (!row) { prevAt = p.at; return; }
+    const pieces = trailPieces(row);
+    if (!pieces.length) { prevAt = p.at; return; }
+    const after = k + 1 < ordered.length ? ordered[k + 1].at : req.end.mode === "custom" ? req.end.spot.at : null;
+    const w = trailWalk(pieces, prevAt, after);
+    walks.set(p.id, w);
+    prevAt = w.leave;
+    if (w.pieces > 1) notes.push(`${p.name}: the map data has the trail in ${w.pieces} pieces that do not join; the route links them by the nearest walking path.`);
+  });
+  const firstAt = walks.get(first.id)?.enter ?? first.at;
+  const lastAt = walks.get(last.id)?.leave ?? last.at;
+  const startSpot = req.start.mode === "custom" ? req.start.spot
+    : (walks.has(first.id) ? await reachable(pickStart, firstAt, true) : await startFor(first))?.spot;
   if (!startSpot) throw noReach(first.name, "start");
   const endSpot =
     req.end.mode === "custom" ? req.end.spot : req.end.mode === "same" ? startSpot
-      : (await reachable(suggestTransit, last.at, false))?.spot;
+      : (await reachable(suggestTransit, lastAt, false))?.spot;
   if (!endSpot) throw noReach(last.name, "end");
 
   type Draft = StopDraft;
@@ -255,8 +277,16 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
     });
   const main: Draft[] = [
     { kind: "start", name: startSpot.name, at: startSpot.at, slot: "any", restKind: startSpot.kind, stayMin: 0 },
-    ...ordered.flatMap((p): Draft[] => [...viasBefore(p.id),
-      { kind: "place", name: p.name, at: p.at, slot: p.slot, placeId: p.id, stayMin: p.stayMin, ...(p.optional ? { optional: true } : {}) }]),
+    ...ordered.flatMap((p): Draft[] => {
+      const w = walks.get(p.id);
+      // C1: a trail is two via stops; the leg into "out" goes through the trail.
+      if (w) {
+        const d: Draft = { kind: "via", name: p.name, at: w.enter, slot: "any", placeId: p.id, trail: true, viaPart: "in", stayMin: 0 };
+        return [...viasBefore(p.id), d, { ...d, at: w.leave, viaPart: "out", through: w.through }];
+      }
+      return [...viasBefore(p.id),
+        { kind: "place", name: p.name, at: p.at, slot: p.slot, placeId: p.id, stayMin: p.stayMin, ...(p.optional ? { optional: true } : {}) }];
+    }),
     { kind: "end", name: endSpot.name, at: endSpot.at, slot: "any", restKind: endSpot.kind, stayMin: 0 },
   ];
 
@@ -268,12 +298,24 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
   const everyM = s.restEveryKm * 1000;
   for (let i = 0; i < main.length - 1; i++) {
     const a = main[i], b = main[i + 1];
-    const r = await routeFn([a.at, b.at], opt).catch((e) => {
+    const noPath = (e: unknown) => {
       // D20: name the stretch (for example a place, or a start picked by hand, in a cut-off area).
       throw isNoConnection(e) ? new Error(`The router finds no walking path between ${a.name} and ${b.name}`) : e;
-    });
+    };
+    // C1: the trail walk goes through the points along the trail. If the router cannot reach
+    // one of them, the walk goes from Enter to Leave by the router's own path (with a note).
+    const r = b.through?.length
+      ? await routeFn([a.at, ...b.through, b.at], opt).catch(async (e) => {
+        if (!isNoConnection(e)) throw e;
+        notes.push(`${b.name}: the router cannot follow the whole trail; the walk goes from its Enter point to its Leave point by the router's own path.`);
+        return routeFn([a.at, b.at], opt).catch(noPath);
+      })
+      : await routeFn([a.at, b.at], opt).catch(noPath);
     const key = stretchKey(a, b);
-    if (everyM > 0 && r.distanceM > everyM && !req.noRestStretches.includes(key)) {
+    // C1: no extra rest points inside a trail walk (a rest point off the trail would leave it).
+    if (b.trail && b.viaPart === "out") {
+      if (everyM > 0 && r.distanceM > everyM) notes.push(`${b.name}: no extra rest points inside the ${(r.distanceM / 1000).toFixed(1)} km trail walk.`);
+    } else if (everyM > 0 && r.distanceM > everyM && !req.noRestStretches.includes(key)) {
       const picks = pickRests(r.line, everyM, spots, taken);
       const rests: Draft[] = [];
       const restLegs: Route[] = [];
@@ -325,7 +367,7 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
   stops.forEach((d, i) => {
     if (times[i].lateMin <= 0) return;
     // D22: a park detour sized for an earlier plan can make the place late.
-    const via = i > 0 && stops[i - 1].kind === "via" ? " A park detour comes before it: remove it (✕) to arrive sooner." : "";
+    const via = i > 0 && stops[i - 1].kind === "via" && stops[i - 1].viaId ? " A park detour comes before it: remove it (✕) to arrive sooner." : "";
     notes.push(`${d.name}: reached ${dur(times[i].lateMin)} after the ${times[i].meal} window.${via}`);
   });
   const lastLate = times.reduce((k, t, i) => (t.lateMin > 0 ? i : k), -1);
@@ -340,9 +382,11 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
     }
     // No transit router: for the longest walk between two places (or the start) up to the last
     // late meal, name the nearest MRT exit or bus stop at both ends.
-    const ends = stops.map((d, i) => (d.kind === "rest" || d.kind === "via" ? -1 : i)).filter((i) => i >= 0 && i <= lastLate);
+    // C1: trail via stops count as ends; the walk along the trail itself is never the one replaced.
+    const ends = stops.map((d, i) => (d.kind === "rest" || (d.kind === "via" && !d.trail) ? -1 : i)).filter((i) => i >= 0 && i <= lastLate);
     let from = -1, to = -1, longest = 0;
     for (let j = 1; j < ends.length; j++) {
+      if (stops[ends[j]].trail && stops[ends[j]].viaPart === "out") continue;
       const m = legMin.slice(ends[j - 1], ends[j]).reduce((t, x) => t + x, 0);
       if (m > longest) { longest = m; from = ends[j - 1]; to = ends[j]; }
     }
@@ -373,7 +417,7 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
   // One start button: fixing a late meal comes first. With no earlier start, the D15 later start
   // keeps its button (its note shows too).
   const startHintMin = lastLate >= 0 && earlierMin !== null ? earlierMin : laterMin;
-  if (distanceM(startSpot.at, first.at) > 2000) notes.push(`The start is more than 2 km from ${first.name}.`);
+  if (distanceM(startSpot.at, firstAt) > 2000) notes.push(`The start is more than 2 km from ${first.name}.`);
 
   // D21: backup plans. 1. Slow-pace times, with a note when the slow pace makes a fixed meal late.
   const slowPct = Math.max(0, s.slowPct ?? DEFAULT_SLOW_PCT);
@@ -394,8 +438,9 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
   for (let i = 0; i < stops.length; i++) {
     if (!stops[i].optional) continue;
     let p = i - 1, q = i + 1;
-    // Its own park detours (vias) go with it; the next place's vias are still walked.
-    while (p > 0 && (stops[p].kind === "rest" || stops[p].kind === "via")) p--;
+    // Its own park detours (vias) go with it; the next place's vias are still walked. A trail
+    // before it (C1) is still walked: the direct walk starts at its Leave point.
+    while (p > 0 && (stops[p].kind === "rest" || (stops[p].kind === "via" && !stops[p].trail))) p--;
     while (q < stops.length - 1 && stops[q].kind === "rest") q++;
     const viaMin = times[q].arriveMin - times[p].departMin;
     const viaM = legs.slice(p, q).reduce((t, l) => t + l.route.distanceM, 0);
@@ -427,7 +472,7 @@ export async function buildPlan(req: PlanRequest, lm: Landmarks, routeFn: RouteF
   });
 
   return {
-    stops: stops.map(({ stayMin: _s, ...d }, i) => {
+    stops: stops.map(({ stayMin: _s, through: _t, ...d }, i) => {
       const lb = leaveBy[i];
       const check: StopCheck = {
         slowArriveMin: slow[i].arriveMin,

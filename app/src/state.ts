@@ -40,7 +40,8 @@ function isSpot(v: unknown): v is Spot {
 
 function isPlace(v: unknown): v is Place {
   return isObj(v) && isText(v.id) && isText(v.name) && isLonLat(v.at) && typeof v.slot === "string" && SLOTS.has(v.slot)
-    && isNum(v.stayMin, 0, BIG) && (v.optional === undefined || typeof v.optional === "boolean");
+    && isNum(v.stayMin, 0, BIG) && (v.optional === undefined || typeof v.optional === "boolean")
+    && (v.trail === undefined || typeof v.trail === "boolean"); // C1
 }
 
 const isMeal = (v: unknown): v is Meal => typeof v === "string" && (MEALS as string[]).includes(v);
